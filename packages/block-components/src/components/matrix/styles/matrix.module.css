@@ -1,0 +1,590 @@
+/*
+ * Matrix styles. Values come from the WordPress Design System tokens
+ * (`--wpds-*`, from @wordpress/theme); @wordpress/build adds each token's
+ * fallback at compile time.
+ *
+ * Sticky layering: row header > master > top headers > leaf cells.
+ */
+
+.root {
+	--valu-mx-shadow-top: inset 0 -1px 0 var(--wpds-color-stroke-surface-neutral);
+	--valu-mx-shadow-left: inset -1px 0 0 var(--wpds-color-stroke-surface-neutral);
+	--valu-mx-locked-background: var(--wpds-color-background-surface-neutral-weak);
+	--valu-mx-locked-foreground: var(--wpds-color-foreground-interactive-neutral-disabled);
+	--valu-mx-single-background: var(--wpds-color-background-surface-brand);
+
+	color: var(--wpds-color-foreground-content-neutral);
+	font-size: var(--wpds-typography-font-size-md);
+
+	& * {
+		box-sizing: border-box;
+	}
+}
+
+/* Scroll viewport: the containing block for sticky positioning. */
+.viewport {
+	position: relative;
+	max-height: var(--valu-mx-max-height);
+	overflow: auto;
+	border: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral);
+	border-radius: var(--wpds-border-radius-md);
+	background: var(--wpds-color-background-surface-neutral-strong);
+}
+
+/*
+ * Do NOT set `min-width: max-content` on the table. Combined with the
+ * trailing filler cell's `width: 100%`, Chrome's auto table layout enters a
+ * feedback loop and blows the table up to ~1,000,000px, producing a phantom
+ * horizontal scrollbar even when all content fits. The per-cell min-widths
+ * (row header, master, leaf) already keep content from squishing.
+ */
+.table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+
+	& th,
+	& td {
+		padding: var(--wpds-dimension-padding-sm) var(--wpds-dimension-padding-md);
+		border-bottom: var(--wpds-border-width-xs) solid
+			var(--wpds-color-stroke-surface-neutral-weak);
+		font-weight: var(--wpds-typography-font-weight-default);
+		text-align: left;
+		vertical-align: middle;
+		background: var(--wpds-color-background-surface-neutral-strong);
+	}
+
+	& tbody tr:last-of-type th,
+	& tbody tr:last-of-type td {
+		border-bottom: none;
+	}
+
+	& tbody tr:hover th,
+	& tbody tr:hover td {
+		background: var(--wpds-color-background-surface-neutral-weak);
+	}
+
+	& tbody tr[data-selected='true'] > * {
+		background: var(--valu-mx-single-background);
+	}
+}
+
+.header-cell {
+	color: var(--wpds-color-foreground-content-neutral);
+	font-size: var(--wpds-typography-font-size-xs);
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+	letter-spacing: 0.02em;
+	white-space: nowrap;
+	text-align: left;
+	text-transform: uppercase;
+
+	&[data-locked='true'] {
+		color: var(--valu-mx-locked-foreground);
+		background: var(--valu-mx-locked-background);
+	}
+
+	&[data-selection='single'] {
+		background: var(--valu-mx-single-background);
+	}
+
+	&[data-group-start='true'] {
+		box-shadow:
+			inset 2px 0 0 var(--wpds-color-background-interactive-brand-strong),
+			var(--valu-mx-shadow-top);
+	}
+}
+
+.is-center {
+	text-align: center;
+}
+
+.is-sticky-top {
+	position: sticky;
+	top: var(--valu-mx-top, 0);
+	z-index: 3;
+	box-shadow: var(--valu-mx-shadow-top);
+}
+
+.is-sticky-corner {
+	position: sticky;
+	left: var(--valu-mx-left, 0);
+	z-index: 4;
+	box-shadow: var(--valu-mx-shadow-left), var(--valu-mx-shadow-top);
+}
+
+.group-header-button {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wpds-dimension-gap-xs);
+	padding: 2px var(--wpds-dimension-padding-xs);
+	border: var(--wpds-border-width-xs) solid transparent;
+	border-radius: var(--wpds-border-radius-sm);
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	text-transform: inherit;
+	background: transparent;
+	cursor: var(--wpds-cursor-control);
+
+	&:hover {
+		background: var(--wpds-color-background-interactive-neutral-weak-active);
+	}
+
+	&:focus-visible {
+		outline: var(--wpds-border-width-focus) solid var(--wpds-color-stroke-focus);
+		outline-offset: 1px;
+	}
+
+	&[disabled] {
+		cursor: default;
+	}
+
+	&[disabled]:hover {
+		background: transparent;
+	}
+}
+
+.caret {
+	display: inline-block;
+	width: 0;
+	height: 0;
+	border-top: 5px solid currentColor;
+	border-right: 4px solid transparent;
+	border-left: 4px solid transparent;
+	transform: rotate(-90deg);
+
+	@media not (prefers-reduced-motion) {
+		transition: transform var(--wpds-motion-duration-sm) var(--wpds-motion-easing-subtle);
+	}
+}
+
+.is-open {
+	transform: rotate(0deg);
+}
+
+.row-header-cell {
+	min-width: 220px;
+	max-width: 320px;
+}
+
+.row-header-inner {
+	display: flex;
+	align-items: center;
+	gap: var(--wpds-dimension-gap-md);
+	min-height: 44px;
+}
+
+.row-header-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.row-label {
+	overflow: hidden;
+	color: var(--wpds-color-foreground-content-neutral);
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+	text-overflow: ellipsis;
+}
+
+.row-sublabel {
+	overflow: hidden;
+	color: var(--wpds-color-foreground-content-neutral-weak);
+	font-size: var(--wpds-typography-font-size-xs);
+	text-overflow: ellipsis;
+}
+
+.row-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wpds-dimension-gap-xs);
+	margin-left: auto;
+}
+
+.master-cell {
+	min-width: 96px;
+	text-align: center;
+}
+
+/* Row header, master and select cells stick to the left edge. */
+.is-sticky-left {
+	position: sticky;
+	left: var(--valu-mx-left, 0);
+	box-shadow: var(--valu-mx-shadow-left);
+}
+
+.row-header-cell.is-sticky-left {
+	z-index: 4;
+}
+
+.master-cell.is-sticky-left {
+	z-index: 3;
+}
+
+/*
+ * Leaf cell states. Everything keys off data attributes:
+ *
+ * - `data-diff`: inherited | added | removed
+ * - `data-locked`: per-cell / column / group lock (aria-disabled control)
+ * - `data-tone`: warning | danger
+ * - `data-selection`: single (radio group tint)
+ * - `data-group-start`: first column of a single-select group (accent rule)
+ *
+ * The doubled class beats the table's base and hover cell backgrounds.
+ */
+.leaf-cell {
+	position: relative;
+	min-width: 88px;
+	text-align: center;
+
+	&[data-disabled='true'] {
+		opacity: 0.45;
+	}
+}
+
+.leaf-cell.leaf-cell[data-selection='single'] {
+	background: var(--valu-mx-single-background);
+}
+
+.leaf-cell.leaf-cell[data-group-start='true'] {
+	box-shadow: inset 2px 0 0 var(--wpds-color-background-interactive-brand-strong);
+}
+
+.leaf-cell.leaf-cell[data-diff='added'] {
+	background: var(--wpds-color-background-surface-success-weak);
+	box-shadow: inset 0 -2px 0 var(--wpds-color-stroke-surface-success-strong);
+}
+
+.leaf-cell.leaf-cell[data-diff='removed'] {
+	background: var(--wpds-color-background-surface-error-weak);
+	box-shadow: inset 0 -2px 0 var(--wpds-color-stroke-surface-error-strong);
+}
+
+/* Tone wins over the diff tint; the diff keeps its bottom rule and marker. */
+.leaf-cell.leaf-cell[data-tone='warning'] {
+	background: var(--wpds-color-background-surface-warning-weak);
+}
+
+.leaf-cell.leaf-cell[data-tone='danger'] {
+	background: var(--wpds-color-background-surface-error-weak);
+}
+
+.leaf-cell.leaf-cell[data-locked='true'] {
+	background: var(--valu-mx-locked-background);
+}
+
+/*
+ * Cell controls. @wordpress/ui styles its controls in the `wp-ui` cascade
+ * layer, so these unlayered rules override them whatever their specificity.
+ */
+
+/* Inherited from the baseline: a pale box, so overrides stand out. */
+.leaf-cell[data-diff='inherited'] .cell-checkbox[aria-checked='true'] {
+	border-color: var(--wpds-color-stroke-interactive-brand);
+	color: var(--wpds-color-foreground-interactive-brand-active);
+	background-color: var(--wpds-color-background-surface-brand);
+}
+
+/* Removed from the baseline: an outlined box with a slash. */
+.leaf-cell[data-diff='removed'] .cell-checkbox {
+	border-color: var(--wpds-color-stroke-interactive-error);
+	background-color: var(--wpds-color-background-interactive-neutral);
+	background-image: linear-gradient(
+		to top right,
+		transparent calc(50% - 1px),
+		var(--wpds-color-foreground-content-error-weak) calc(50% - 1px),
+		var(--wpds-color-foreground-content-error-weak) calc(50% + 1px),
+		transparent calc(50% + 1px)
+	);
+}
+
+.leaf-cell[data-locked='true'] .cell-checkbox,
+.leaf-cell[data-locked='true'] .radio {
+	border-color: var(--wpds-color-stroke-interactive-neutral-disabled);
+	color: var(--valu-mx-locked-foreground);
+	background-color: var(--valu-mx-locked-background);
+	cursor: not-allowed;
+}
+
+.leaf-cell[data-locked='true'] .radio::before {
+	background: var(--valu-mx-locked-foreground);
+}
+
+.leaf-cell[data-locked='true'] .cell-switch {
+	opacity: 0.45;
+}
+
+.summary-cell {
+	min-width: 88px;
+	color: var(--wpds-color-foreground-content-neutral-weak);
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+}
+
+.summary-cell.summary-cell[data-locked='true'] {
+	color: var(--valu-mx-locked-foreground);
+	font-size: var(--wpds-typography-font-size-sm);
+	text-align: left;
+	background: var(--valu-mx-locked-background);
+}
+
+.summary-cell.summary-cell[data-selection='single'] {
+	background: var(--valu-mx-single-background);
+	box-shadow: inset 2px 0 0 var(--wpds-color-background-interactive-brand-strong);
+}
+
+/* Trailing cell that absorbs leftover width, so leaf and summary cells keep
+   their content size while the row separator still spans the table. */
+.filler-cell {
+	width: 100%;
+	padding: 0;
+}
+
+/* Header equivalent of .filler-cell. Sticks with the rest of the header so
+   the trailing space stays continuous with the header bar. */
+.filler-header-cell {
+	width: 100%;
+	padding: 0;
+}
+
+.filler-header-cell.is-sticky-top {
+	background: var(--wpds-color-background-surface-neutral-strong);
+}
+
+.cell-control-wrap {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* Small pill for tiers and similar labels. */
+.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	padding: 1px 6px;
+	border: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral);
+	border-radius: var(--wpds-border-radius-lg);
+	color: var(--wpds-color-foreground-content-neutral);
+	font-size: 10px;
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+	line-height: 12px;
+	letter-spacing: normal;
+	white-space: nowrap;
+	text-transform: none;
+	background: var(--wpds-color-background-surface-neutral-strong);
+}
+
+/* Header text and its badge side by side. */
+.header-label-wrap {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.is-muted {
+	color: var(--valu-mx-locked-foreground);
+}
+
+.header-stack {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 3px;
+}
+
+/* Control, diff marker, badge and reset inside a leaf cell. */
+.cell-inner {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+}
+
+.diff-marker {
+	font-family: var(--wpds-typography-font-family-mono);
+	font-size: var(--wpds-typography-font-size-md);
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+	line-height: 16px;
+}
+
+.is-added {
+	color: var(--wpds-color-foreground-content-success-weak);
+}
+
+.is-removed {
+	color: var(--wpds-color-foreground-content-error-weak);
+}
+
+/* A filled triangle with the mark cut out in the surface color. */
+.tone-icon {
+	display: inline-flex;
+	color: var(--wpds-color-foreground-content-warning-weak);
+
+	& [data-mark] {
+		stroke: var(--wpds-color-background-surface-neutral-strong);
+	}
+}
+
+/* Per-cell reset: shown on cell hover or focus so the grid stays quiet,
+   and always in the DOM so keyboard users can reach it. */
+.cell-reset-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	border: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-interactive-brand);
+	border-radius: var(--wpds-border-radius-sm);
+	color: var(--wpds-color-foreground-interactive-brand);
+	background: var(--wpds-color-background-surface-neutral-strong);
+	opacity: 0;
+	cursor: var(--wpds-cursor-control);
+
+	td:hover &,
+	td:focus-within &,
+	&:focus-visible {
+		opacity: 1;
+	}
+
+	&:focus-visible {
+		outline: var(--wpds-border-width-focus) solid var(--wpds-color-stroke-focus);
+		outline-offset: 1px;
+	}
+
+	& svg {
+		fill: currentColor;
+	}
+}
+
+/* Native radio drawn like the @wordpress/ui checkbox. A single-select group
+   spans several cells of a row, which a RadioGroup element can't wrap.
+   The type selector outranks wp-admin's forms.css `input[type=radio]` rules. */
+input[type='radio'].radio {
+	display: inline-grid;
+	place-content: center;
+	width: var(--wpds-dimension-size-2xs);
+	height: var(--wpds-dimension-size-2xs);
+	margin: 0;
+	border: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-interactive-neutral);
+	border-radius: 50%;
+	background: var(--wpds-color-background-interactive-neutral);
+	appearance: none;
+	cursor: var(--wpds-cursor-control);
+
+	&::before {
+		content: '';
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--wpds-color-background-interactive-brand-strong);
+		transform: scale(0);
+
+		@media not (prefers-reduced-motion) {
+			transition: transform var(--wpds-motion-duration-sm) var(--wpds-motion-easing-subtle);
+		}
+	}
+
+	&:hover {
+		border-color: var(--wpds-color-stroke-interactive-neutral-active);
+	}
+
+	&:checked {
+		border-color: var(--wpds-color-background-interactive-brand-strong);
+	}
+
+	&:checked::before {
+		transform: scale(1);
+	}
+
+	&:focus-visible {
+		outline: var(--wpds-border-width-focus) solid var(--wpds-color-stroke-focus);
+		outline-offset: 2px;
+	}
+
+	&:disabled {
+		border-color: var(--wpds-color-stroke-interactive-neutral-disabled);
+		background: var(--valu-mx-locked-background);
+		cursor: not-allowed;
+	}
+
+	@media (forced-colors: active) {
+		&::before {
+			background: CanvasText;
+		}
+	}
+}
+
+.select-cell {
+	width: 48px;
+	min-width: 48px;
+	text-align: center;
+}
+
+.select-cell.is-sticky-left {
+	z-index: 4;
+	box-shadow: none;
+}
+
+/* Row status under the row label. */
+.row-status-line {
+	display: flex;
+	align-items: center;
+	gap: var(--wpds-dimension-gap-xs);
+	color: var(--wpds-color-foreground-content-neutral-weak);
+	font-size: var(--wpds-typography-font-size-sm);
+	line-height: 16px;
+
+	&[data-status='saved'] {
+		color: var(--wpds-color-foreground-content-success-weak);
+	}
+
+	&[data-status='error'] {
+		color: var(--wpds-color-foreground-content-error-weak);
+	}
+
+	&:empty {
+		display: none;
+	}
+
+	& svg {
+		flex-shrink: 0;
+		fill: currentColor;
+	}
+}
+
+.status-spinner {
+	width: 10px;
+	height: 10px;
+}
+
+.link-button {
+	display: inline;
+	padding: 0;
+	border: 0;
+	color: var(--wpds-color-foreground-interactive-brand);
+	font: inherit;
+	font-size: var(--wpds-typography-font-size-sm);
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+	line-height: 16px;
+	text-align: left;
+	background: transparent;
+	cursor: var(--wpds-cursor-control);
+
+	&:hover {
+		text-decoration: underline;
+	}
+
+	&:focus-visible {
+		border-radius: var(--wpds-border-radius-sm);
+		outline: var(--wpds-border-width-focus) solid var(--wpds-color-stroke-focus);
+		outline-offset: 1px;
+	}
+}
+
+.retry-button {
+	font-weight: var(--wpds-typography-font-weight-default);
+	text-decoration: underline;
+}

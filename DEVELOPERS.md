@@ -1,13 +1,41 @@
 # Developers
 
 Contributor-facing notes for `@valu/block-components`. End-user documentation
-lives in [`README.md`](README.md) and [`components/content-picker/readme.md`](components/content-picker/readme.md);
+lives in [`packages/block-components/README.md`](packages/block-components/README.md) and the
+component readmes next to the source (for example
+[`content-picker/readme.md`](packages/block-components/src/components/content-picker/readme.md));
 this file covers the build, release, and local-testing workflows.
+
+## Layout
+
+The repository is an npm workspace. The published package lives in
+`packages/block-components/`, because `@wordpress/build` expects the
+`packages/<name>/src` layout:
+
+```
+packages/block-components/
+  src/              component source, tests next to it in __tests__/
+  test-utils/       test helpers (not published)
+  types/            ambient declarations (CSS Modules)
+  build/            CommonJS output        ┐
+  build-module/     ES module output       ├ generated, gitignored
+  build-types/      .d.ts output           ┘
+example/            WordPress plugin used for Playground testing
+```
+
+Components are built on [`@wordpress/ui`](https://www.npmjs.com/package/@wordpress/ui)
+and styled with CSS Modules (`*.module.css`) that use the WordPress Design
+System tokens (`--wpds-*`) from `@wordpress/theme`. `@wordpress/build`
+compiles each module, adds a fallback value to every token, and registers
+the CSS with `@wordpress/style-runtime` so it is injected at runtime into
+every document that renders a component, including the block editor iframe.
+`@wordpress/components` is still used where the design system recommends it
+(`Button`, `Popover`).
 
 ## Prerequisites
 
-- Node **≥ 20** (the GitHub Actions runner uses Node 20, and local machines
-  should match to avoid lockfile-resolution drift).
+- Node **≥ 22.13**, which `@wordpress/build` requires. The GitHub Actions
+  runners use Node 24.
 - `npm` (bundled with Node).
 - For the Playground demo: nothing extra — the Playground CLI is fetched via
   `npx` on demand.
@@ -31,8 +59,8 @@ From the repo root:
 npm run typecheck        # tsc --noEmit
 npm test                 # vitest run (unit tests; the 150 × 200 Matrix perf test is opt-in, see components/matrix/readme.md)
 npm run test:watch       # vitest in watch mode while iterating
-npm run build            # tsup → dist/ (ESM + CJS + .d.ts)
-npm run dev              # tsup --watch during active development
+npm run build            # wp-build → build/ + build-module/, then tsc → build-types/
+npm run dev              # wp-build --watch during active development (no .d.ts)
 npm run lint             # eslint
 npm run format           # prettier --write
 ```
@@ -40,7 +68,7 @@ npm run format           # prettier --write
 ## Testing end-to-end in WordPress Playground
 
 The `example/` folder is a self-contained WordPress plugin wired to the
-component library via a `file:..` npm link, plus a blueprint that seeds
+component library via a `file:../packages/block-components` npm link, plus a blueprint that seeds
 content so the pickers have something to match.
 
 ```bash
@@ -73,13 +101,16 @@ npm with provenance.
 From a clean `main` working tree:
 
 ```bash
-npm version patch          # 0.1.0 → 0.1.1  (or: minor / major)
+npm version patch -w @valu/block-components   # 0.1.0 → 0.1.1  (or: minor / major)
+git commit -am 0.1.1
+git tag v0.1.1
 git push --follow-tags     # pushes the bump commit AND the new v0.1.1 tag
 ```
 
-`npm version` edits `package.json`, creates a commit titled `0.1.1`, and
-tags it `v0.1.1`. `--follow-tags` sends both the commit and the tag in one
-push.
+In a workspace, `npm version` only edits
+`packages/block-components/package.json` and the lockfile: it doesn't
+commit or tag, so do both by hand. `--follow-tags` sends the commit and the
+tag in one push.
 
 ### What the workflow does
 
@@ -90,9 +121,10 @@ push.
    without touching the pre-installed global npm.
 3. `npm ci` with the npm cache primed.
 4. **Version check** — refuses to publish if the tag suffix doesn't match
-   `package.json` (prevents rogue tags from shipping an unrelated version).
+   `packages/block-components/package.json` (prevents rogue tags from
+   shipping an unrelated version).
 5. `npm run typecheck && npm test && npm run build`.
-6. `npm publish --access public --provenance --ignore-scripts`.
+6. `npm publish -w @valu/block-components --access public --provenance --ignore-scripts`.
 
 > **Note on `--provenance`:** this flag produces a sigstore attestation
 > linking each published tarball to the specific GitHub Actions run
@@ -142,13 +174,13 @@ To (re-)establish the trust:
 ### Manual publish (fallback)
 
 If CI is unavailable, publishing from a dev machine still works and is
-belt-and-braces-safe thanks to the `prepublishOnly` hook
-(`clean → typecheck → test → build`):
+belt-and-braces-safe thanks to the package's `prepublishOnly` hook
+(`typecheck → test → build`, run from the repository root):
 
 ```bash
 npm login
-npm whoami            # sanity check
-npm publish           # runs prepublishOnly first
+npm whoami                            # sanity check
+npm publish -w @valu/block-components # runs prepublishOnly first
 ```
 
 ### Rolling back
@@ -164,24 +196,29 @@ Then cut a fixed `0.1.3` with the normal flow.
 
 ## What ships to npm
 
-Controlled by the `files` field in `package.json` (a whitelist):
+Controlled by the `files` field in `packages/block-components/package.json`
+(a whitelist):
 
 ```json
-"files": ["dist", "README.md"]
+"files": ["build", "build-module", "build-types", "README.md"]
 ```
 
-Anything else — including this file, `example/`, `components/` source,
-tests, `tsconfig.json`, `blueprint.json`, `.github/` — is **not**
-included in the tarball. Verify anytime with:
+npm always adds `package.json` and `LICENSE`. Anything else — including
+this file, `example/`, the `src/` source, tests, `tsconfig.json`,
+`blueprint.json`, `.github/` — is **not** included in the tarball. Verify
+anytime with:
 
 ```bash
-npm pack --dry-run
+npm pack --dry-run -w @valu/block-components
 ```
 
-Expected: `README.md`, `package.json`, and `dist/**` (ESM + CJS + `.d.ts`
+Expected: `README.md`, `LICENSE`, `package.json`, and one file per source
+module (plus sourcemaps) in `build/` (CommonJS), `build-module/` (ES
+modules) and `build-types/` (`.d.ts`). No source files.
 
-- sourcemaps for the root barrel and each exported subpath). ~200 kB
-  packed, no source files.
+`wp-build` also writes PHP registration files to the repository root's
+`build/` folder. They're for WordPress plugins built with it, are not
+published, and are gitignored.
 
 ## Commit conventions
 

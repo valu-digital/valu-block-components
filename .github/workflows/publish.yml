@@ -3,8 +3,8 @@ name: Publish to npm
 # Publishes the package to the npm registry whenever a version tag is
 # pushed. Canonical release flow:
 #
-#   npm version patch    # or minor / major — edits package.json,
-#                        # creates a commit, tags it v<new-version>
+#   npm version patch -w @valu/block-components   # or minor / major
+#   git commit -am <new-version> && git tag v<new-version>
 #   git push --follow-tags
 #
 # Authenticates to npm via **Trusted Publisher** (OIDC) — no
@@ -12,9 +12,9 @@ name: Publish to npm
 # configured as a Trusted Publisher pointing at this repo + this
 # workflow filename. See DEVELOPERS.md for setup.
 #
-# The action below picks up the tag, verifies it matches
-# package.json's version, runs the full typecheck + test + build, and
-# publishes with npm provenance.
+# The action below picks up the tag, verifies it matches the version in
+# packages/block-components/package.json, runs the full typecheck + test +
+# build, and publishes that workspace with npm provenance.
 
 on:
   push:
@@ -68,7 +68,7 @@ jobs:
       - name: Verify tag matches package.json version
         run: |
           TAG_VERSION="${GITHUB_REF_NAME#v}"
-          PKG_VERSION=$(node -p "require('./package.json').version")
+          PKG_VERSION=$(node -p "require('./packages/block-components/package.json').version")
           echo "tag:         $TAG_VERSION"
           echo "package.json: $PKG_VERSION"
           if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
@@ -96,4 +96,4 @@ jobs:
         # private repos with HTTP 422).
         #
         # --ignore-scripts skips the already-run prepublishOnly hook.
-        run: npm publish --access public --provenance --ignore-scripts
+        run: npm publish -w @valu/block-components --access public --provenance --ignore-scripts

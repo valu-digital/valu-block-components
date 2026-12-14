@@ -7,11 +7,11 @@
 	"scripts": {
 		"build": "wp-scripts build --webpack-copy-php",
 		"start": "wp-scripts start --webpack-copy-php",
-		"playground": "npm run build && npx -y @wp-playground/cli@latest start --login --blueprint=./blueprint.json",
-		"playground:quiet": "npm run build && npx -y @wp-playground/cli@latest start --blueprint=./blueprint.json --skip-browser"
+		"playground": "npm run build && npx -y @wp-playground/cli@latest start --wp=7.0 --login --blueprint=./blueprint.json",
+		"playground:quiet": "npm run build && npx -y @wp-playground/cli@latest start --wp=7.0 --blueprint=./blueprint.json --skip-browser"
 	},
 	"dependencies": {
-		"@valu/block-components": "file:.."
+		"@valu/block-components": "file:../packages/block-components"
 	},
 	"devDependencies": {
 		"@types/wordpress__blocks": "^12.5.16",

@@ -22,6 +22,14 @@
 		"skipLibCheck": true,
 		"types": ["vitest/globals", "@testing-library/jest-dom", "wp-types"]
 	},
-	"include": ["index.ts", "components/**/*", "hooks/**/*"],
-	"exclude": ["node_modules", "dist", "**/__tests__/**", "**/*.test.ts", "**/*.test.tsx"]
+	"include": ["packages/*/src/**/*", "packages/*/types/**/*"],
+	"exclude": [
+		"node_modules",
+		"packages/*/build",
+		"packages/*/build-module",
+		"packages/*/build-types",
+		"**/__tests__/**",
+		"**/*.test.ts",
+		"**/*.test.tsx"
+	]
 }

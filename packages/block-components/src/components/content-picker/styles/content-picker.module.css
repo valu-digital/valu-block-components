@@ -1,0 +1,488 @@
+/*
+ * ContentPicker styles. Shared with DocumentPicker.
+ *
+ * Values come from the WordPress Design System tokens (`--wpds-*`, from
+ * @wordpress/theme). @wordpress/build adds each token's fallback at compile
+ * time, so the styles work where the token stylesheet isn't loaded.
+ */
+
+/* `min-width: 0` lets the picker shrink inside a flex row (e.g. a sidebar
+   PanelRow); otherwise its longest unbroken text sets its width. */
+.root {
+	width: 100%;
+	min-width: 0;
+	color: var(--wpds-color-foreground-content-neutral);
+	font-size: var(--wpds-typography-font-size-md);
+
+	& * {
+		box-sizing: border-box;
+	}
+}
+
+.field-label {
+	display: block;
+	margin-bottom: var(--wpds-dimension-gap-xs);
+}
+
+.help-text {
+	margin: var(--wpds-dimension-gap-xs) 0 0;
+	color: var(--wpds-color-foreground-content-neutral-weak);
+	font-size: var(--wpds-typography-font-size-xs);
+}
+
+.search-icon {
+	color: var(--wpds-color-foreground-content-neutral-weak);
+}
+
+/* Both variants cap the list so .listbox-scroll clips its content. It is the
+   infinite-scroll observer root, and an unclipped root sees the sentinel at
+   once and loads every page. */
+.suggestions-shell {
+	display: flex;
+	flex-direction: column;
+	max-height: 380px;
+	overflow: hidden;
+	border: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral);
+	border-radius: var(--wpds-border-radius-md);
+	background: var(--wpds-color-background-surface-neutral-strong);
+	box-shadow: var(--wpds-shadow-outer-md);
+}
+
+.is-inline {
+	box-shadow: none;
+}
+
+.popover-body {
+	display: flex;
+	flex-direction: column;
+	max-height: 380px;
+}
+
+.listbox-scroll {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+}
+
+.sticky-header {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	background: var(--wpds-color-background-surface-neutral-strong);
+}
+
+.listbox {
+	margin: 0;
+	padding: var(--wpds-dimension-padding-xs) 0;
+	list-style: none;
+}
+
+.group-heading {
+	padding: var(--wpds-dimension-padding-xs) var(--wpds-dimension-padding-md);
+	color: var(--wpds-color-foreground-content-neutral-weak);
+	font-size: 10px;
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+	line-height: 1.8;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	background: var(--wpds-color-background-surface-neutral-weak);
+
+	[role='group']:not(:first-child) > & {
+		border-top: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
+	}
+}
+
+.primary-text {
+	display: block;
+	overflow: hidden;
+	color: var(--wpds-color-foreground-content-neutral);
+	font-size: var(--wpds-typography-font-size-md);
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+	line-height: 1.3;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+
+	@media not (prefers-reduced-motion) {
+		transition: color var(--wpds-motion-duration-sm) var(--wpds-motion-easing-subtle);
+	}
+}
+
+.is-muted {
+	color: var(--wpds-color-foreground-content-neutral-weak);
+}
+
+/* Title of a selected row: regular weight, wraps instead of truncating. */
+.selected-title {
+	font-weight: var(--wpds-typography-font-weight-default);
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+/* The title is targeted through a data attribute so a `renderSuggestion`
+   override can opt in without knowing the module's class names. */
+.option {
+	display: flex;
+	align-items: center;
+	gap: var(--wpds-dimension-gap-sm);
+	position: relative;
+	min-height: 44px;
+	padding: var(--wpds-dimension-padding-xs) var(--wpds-dimension-padding-md);
+	cursor: var(--wpds-cursor-control);
+
+	@media not (prefers-reduced-motion) {
+		transition: background var(--wpds-motion-duration-sm) var(--wpds-motion-easing-subtle);
+	}
+
+	&:hover {
+		background: var(--wpds-color-background-interactive-neutral-weak-active);
+	}
+
+	&:hover [data-valu-title] {
+		color: var(--wpds-color-foreground-interactive-brand);
+	}
+}
+
+.is-highlighted {
+	&,
+	&:hover {
+		background: var(--wpds-color-background-interactive-brand-weak-active);
+	}
+
+	& [data-valu-title] {
+		color: var(--wpds-color-foreground-interactive-brand);
+	}
+
+	&::before {
+		content: '';
+		position: absolute;
+		top: var(--wpds-dimension-padding-xs);
+		bottom: var(--wpds-dimension-padding-xs);
+		left: 0;
+		width: var(--wpds-border-width-sm);
+		border-radius: 0 var(--wpds-border-radius-sm) var(--wpds-border-radius-sm) 0;
+		background: var(--wpds-color-background-interactive-brand-strong);
+	}
+
+	@media (forced-colors: active) {
+		outline: var(--wpds-border-width-focus) solid Highlight;
+		outline-offset: calc(-1 * var(--wpds-border-width-focus));
+	}
+}
+
+.thumb {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	color: var(--wpds-color-foreground-content-neutral-weak);
+
+	& img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	& svg {
+		width: 22px;
+		height: 22px;
+	}
+}
+
+.has-image {
+	width: var(--wpds-dimension-size-md);
+	height: var(--wpds-dimension-size-md);
+	overflow: hidden;
+	border: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
+	border-radius: var(--wpds-border-radius-sm);
+	background: var(--wpds-color-background-surface-neutral-weak);
+}
+
+.is-avatar {
+	overflow: hidden;
+	border-radius: 50%;
+}
+
+.is-missing-thumb {
+	color: var(--wpds-color-foreground-content-error-weak);
+}
+
+.item-body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.secondary-text {
+	display: block;
+	overflow: hidden;
+	color: var(--wpds-color-foreground-content-neutral-weak);
+	font-size: var(--wpds-typography-font-size-xs);
+	line-height: 1.3;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.type-hint {
+	flex: 0 0 auto;
+	margin-left: var(--wpds-dimension-gap-sm);
+	color: var(--wpds-color-foreground-content-neutral-weak);
+	font-size: var(--wpds-typography-font-size-xs);
+	white-space: nowrap;
+}
+
+.action-column {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: var(--wpds-dimension-gap-xs);
+	margin-left: auto;
+}
+
+/* Move up/down stacked in one column, so they take a single button's width. */
+.reorder-stack {
+	display: flex;
+	flex-direction: column;
+}
+
+.selected-list {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin: var(--wpds-dimension-gap-sm) 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.selected-row {
+	display: flex;
+	align-items: center;
+	gap: var(--wpds-dimension-gap-xs);
+	min-height: var(--wpds-dimension-size-lg);
+	padding: 6px var(--wpds-dimension-padding-xs);
+	border: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral);
+	border-radius: var(--wpds-border-radius-md);
+	background: var(--wpds-color-background-surface-neutral-strong);
+
+	@media not (prefers-reduced-motion) {
+		transition:
+			box-shadow var(--wpds-motion-duration-sm) var(--wpds-motion-easing-subtle),
+			border-color var(--wpds-motion-duration-sm) var(--wpds-motion-easing-subtle);
+	}
+
+	&:hover {
+		border-color: var(--wpds-color-stroke-surface-neutral-strong);
+	}
+}
+
+.is-dragging {
+	box-shadow: var(--wpds-shadow-outer-md);
+}
+
+.is-missing-row {
+	background: var(--wpds-color-background-surface-error-weak);
+
+	&,
+	&:hover {
+		border-color: var(--wpds-color-stroke-surface-error);
+	}
+}
+
+.drag-handle {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: var(--wpds-dimension-size-xs);
+	height: var(--wpds-dimension-size-xs);
+	padding: 0;
+	border: 0;
+	border-radius: var(--wpds-border-radius-sm);
+	color: var(--wpds-color-foreground-interactive-neutral-weak);
+	background: transparent;
+	cursor: grab;
+
+	&:hover {
+		color: var(--wpds-color-foreground-interactive-neutral-weak-active);
+		background: var(--wpds-color-background-interactive-neutral-weak-active);
+	}
+
+	&:focus-visible {
+		outline: var(--wpds-border-width-focus) solid var(--wpds-color-stroke-focus);
+		outline-offset: 1px;
+	}
+
+	&:active {
+		cursor: grabbing;
+	}
+
+	&[disabled] {
+		opacity: 0.4;
+		cursor: not-allowed;
+	}
+
+	& svg {
+		width: 14px;
+		height: 14px;
+	}
+}
+
+.empty-state {
+	padding: var(--wpds-dimension-padding-lg) var(--wpds-dimension-padding-md);
+	color: var(--wpds-color-foreground-content-neutral-weak);
+	font-size: var(--wpds-typography-font-size-md);
+	text-align: center;
+}
+
+.loading-state {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--wpds-dimension-gap-sm);
+	padding: var(--wpds-dimension-padding-lg) var(--wpds-dimension-padding-md);
+	color: var(--wpds-color-foreground-content-neutral-weak);
+	font-size: var(--wpds-typography-font-size-md);
+}
+
+.loading-spinner {
+	width: var(--wpds-dimension-size-xs);
+	height: var(--wpds-dimension-size-xs);
+}
+
+.error-state {
+	padding: var(--wpds-dimension-padding-md);
+	border: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-error);
+	border-radius: var(--wpds-border-radius-md);
+	color: var(--wpds-color-foreground-content-error-weak);
+	font-size: var(--wpds-typography-font-size-md);
+	background: var(--wpds-color-background-surface-error-weak);
+}
+
+.maxed-out-banner {
+	display: flex;
+	align-items: center;
+	gap: var(--wpds-dimension-gap-sm);
+	padding: var(--wpds-dimension-padding-sm) var(--wpds-dimension-padding-md);
+	border: var(--wpds-border-width-xs) dashed var(--wpds-color-stroke-surface-neutral);
+	border-radius: var(--wpds-border-radius-md);
+	color: var(--wpds-color-foreground-content-neutral);
+	font-size: var(--wpds-typography-font-size-xs);
+	background: var(--wpds-color-background-surface-neutral-weak);
+}
+
+.count-pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px var(--wpds-dimension-padding-sm);
+	border-radius: 999px;
+	color: var(--wpds-color-foreground-content-neutral);
+	font-size: 10px;
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+	letter-spacing: 0.04em;
+	background: var(--wpds-color-background-surface-neutral-weak);
+}
+
+/* The drag overlay: an inverted chip, like a tooltip. */
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wpds-dimension-gap-sm);
+	max-width: 280px;
+	padding: 6px var(--wpds-dimension-padding-md);
+	border-radius: var(--wpds-border-radius-md);
+	color: var(--wpds-color-foreground-interactive-neutral-strong);
+	background: var(--wpds-color-background-interactive-neutral-strong);
+	box-shadow: var(--wpds-shadow-outer-md);
+}
+
+.chip-title {
+	overflow: hidden;
+	font-size: var(--wpds-typography-font-size-xs);
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.load-more-row {
+	display: flex;
+	justify-content: center;
+	padding: var(--wpds-dimension-padding-sm);
+	list-style: none;
+}
+
+.header-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--wpds-dimension-gap-sm);
+	margin-top: var(--wpds-dimension-gap-sm);
+	margin-bottom: var(--wpds-dimension-gap-xs);
+}
+
+/* The editor's content styles size and case headings; these override them. */
+.header-title {
+	margin: 0;
+	color: var(--wpds-color-foreground-content-neutral-weak);
+	font-size: 10px !important;
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+	line-height: 1.8;
+	letter-spacing: 0.04em;
+	text-transform: uppercase !important;
+}
+
+.type-filter {
+	display: flex;
+	align-items: center;
+	gap: var(--wpds-dimension-gap-xs);
+	padding: 6px var(--wpds-dimension-padding-md);
+	overflow-x: auto;
+	border-bottom: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
+	background: var(--wpds-color-background-surface-neutral-strong);
+
+	&::-webkit-scrollbar {
+		height: 4px;
+	}
+
+	&::-webkit-scrollbar-thumb {
+		border-radius: 2px;
+		background: var(--wpds-color-background-thumb-neutral-weak);
+	}
+}
+
+.type-chip {
+	flex: 0 0 auto;
+	padding: 2px 10px;
+	border: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-interactive-neutral);
+	border-radius: 999px;
+	color: var(--wpds-color-foreground-interactive-neutral);
+	font-size: var(--wpds-typography-font-size-xs);
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+	line-height: 1.6;
+	white-space: nowrap;
+	background: var(--wpds-color-background-interactive-neutral-weak);
+	cursor: var(--wpds-cursor-control);
+
+	@media not (prefers-reduced-motion) {
+		transition:
+			background var(--wpds-motion-duration-sm) var(--wpds-motion-easing-subtle),
+			border-color var(--wpds-motion-duration-sm) var(--wpds-motion-easing-subtle);
+	}
+
+	&:hover {
+		border-color: var(--wpds-color-stroke-interactive-brand);
+	}
+
+	&:focus-visible {
+		outline: var(--wpds-border-width-focus) solid var(--wpds-color-stroke-focus);
+		outline-offset: 1px;
+	}
+
+	&[aria-pressed='true'] {
+		border-color: var(--wpds-color-background-interactive-brand-strong);
+		color: var(--wpds-color-foreground-interactive-brand-strong);
+		background: var(--wpds-color-background-interactive-brand-strong);
+	}
+}

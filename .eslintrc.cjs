@@ -16,5 +16,5 @@ module.exports = {
 		'@typescript-eslint/no-explicit-any': 'warn',
 		'@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
 	},
-	ignorePatterns: ['dist', 'node_modules', '*.cjs'],
+	ignorePatterns: ['build', 'build-module', 'build-types', 'node_modules', '*.cjs'],
 };
