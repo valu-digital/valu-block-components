@@ -4,8 +4,12 @@ name: Publish to npm
 # pushed. Canonical release flow:
 #
 #   npm version patch -w @valu/block-components   # or minor / major
-#   git commit -am <new-version> && git tag v<new-version>
+#   git commit -am <new-version>
+#   git tag -a v<new-version> -m <new-version>
 #   git push --follow-tags
+#
+# The tag must be annotated (-a): --follow-tags pushes only annotated tags,
+# so a lightweight tag stays local and this workflow never runs.
 #
 # Authenticates to npm via **Trusted Publisher** (OIDC) — no
 # NPM_TOKEN secret. The npm package must have GitHub Actions
@@ -40,7 +44,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version-file: package.json # volta.node
           cache: 'npm'
           # Intentionally NO `registry-url:` — that option writes an
           # `.npmrc` with `//registry.npmjs.org/:_authToken=…` which

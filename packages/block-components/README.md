@@ -27,6 +27,13 @@ npm ci
   globals, so every plugin on the page shares the editor's copy.
   `@wordpress/ui` is the exception: WordPress doesn't provide it as a global,
   and the dependency extraction plugin bundles it into your script.
+- **`@wordpress/dependency-extraction-webpack-plugin` 6.38 or newer**
+  (`@wordpress/scripts` 31.3.0 or newer requires it). Older versions treat
+  `@wordpress/ui` as a WordPress script and add `wp-ui` to `index.asset.php`.
+  WordPress doesn't register that handle, so your script silently never
+  loads, even though the build succeeds. Check with
+  `npm ls @wordpress/dependency-extraction-webpack-plugin`, and make sure
+  `wp-ui` is not in your built `*.asset.php`.
 - **Peer dependencies:** `react ^18.3` and `react-dom ^18.3`.
 
 The `@wordpress/*` packages are intentionally not declared as peer
@@ -40,6 +47,14 @@ component injects its styles into the document it renders in, including the
 block editor iframe. The design tokens have built-in fallbacks, so the
 components look right without the `wp-theme` stylesheet; enqueue it if you
 want them to follow a customized theme.
+
+The styles are appended to the end of `<head>`. Up to 0.8, Emotion prepended
+them, so a consumer rule with the same specificity as a component rule used to
+win and now loses. Make such overrides more specific.
+
+Bundling `@wordpress/ui` makes your script larger. In the example plugin the
+gzipped bundles grew from 59.8 to 69.7 KB (ContentPicker), 50.1 to 56.1 KB
+(DocumentPicker) and 19.9 to 21.9 KB (Matrix).
 
 If you use TypeScript or run unit tests that import this package, install the
 `@wordpress/*` packages you use as your own `devDependencies`.

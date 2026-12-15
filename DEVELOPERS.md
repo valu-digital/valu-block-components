@@ -34,9 +34,14 @@ every document that renders a component, including the block editor iframe.
 
 ## Prerequisites
 
-- Node **≥ 22.13**, which `@wordpress/build` requires. The GitHub Actions
-  runners use Node 24.
-- `npm` (bundled with Node).
+- Node **24**, pinned with [Volta](https://volta.sh) in the root
+  `package.json` (`volta.node`). With Volta installed, the pinned version is
+  picked automatically in this repo. The GitHub Actions workflows read the
+  same field (`node-version-file: package.json`), so the version lives in one
+  place.
+- `npm` **11** (bundled with Node 24). The lockfile is written by npm 11;
+  npm 10, bundled with Node 22, rejects it in `npm ci`
+  (`Missing: date-fns@… from lock file`).
 - For the Playground demo: nothing extra — the Playground CLI is fetched via
   `npx` on demand.
 
@@ -103,19 +108,21 @@ From a clean `main` working tree:
 ```bash
 npm version patch -w @valu/block-components   # 0.1.0 → 0.1.1  (or: minor / major)
 git commit -am 0.1.1
-git tag v0.1.1
+git tag -a v0.1.1 -m 0.1.1
 git push --follow-tags     # pushes the bump commit AND the new v0.1.1 tag
 ```
 
 In a workspace, `npm version` only edits
 `packages/block-components/package.json` and the lockfile: it doesn't
 commit or tag, so do both by hand. `--follow-tags` sends the commit and the
-tag in one push.
+tag in one push. The tag must be annotated (`-a`): `--follow-tags` pushes
+only annotated tags, so a lightweight `git tag v0.1.1` stays on your machine
+and the publish workflow never runs.
 
 ### What the workflow does
 
 1. Checks out the tagged commit.
-2. Node 24 + Corepack-pinned `npm@latest` (≥ 11.5.1). Trusted
+2. Node from `volta.node` + Corepack-pinned `npm@latest` (≥ 11.5.1). Trusted
    Publisher's OIDC-based registry auth requires npm ≥ 11.5.1;
    Node 24 ships npm 11.2. Corepack swaps in the latest 11.x
    without touching the pre-installed global npm.
