@@ -1,5 +1,8 @@
 node_modules
-dist
+# wp-build output: packages/*/build{,-module,-types} and the root build/ PHP
+build
+build-module
+build-types
 coverage
 .DS_Store
 *.log

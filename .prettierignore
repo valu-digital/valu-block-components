@@ -1,3 +1,5 @@
-dist
+build
+build-module
+build-types
 example/build
 package-lock.json

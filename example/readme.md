@@ -39,8 +39,9 @@ That script does two things:
 
 1. **`wp-scripts build`** — compiles `src/index.tsx` + `block.json`
    into `example/build/`. `@wordpress/*` imports are externalized to
-   `window.wp.*`; everything else (Emotion, TanStack Query, dnd-kit,
-   and the `@valu/block-components` ContentPicker itself) is bundled.
+   `window.wp.*`; everything else (`@wordpress/ui`, TanStack Query,
+   dnd-kit, and the `@valu/block-components` ContentPicker itself) is
+   bundled.
 2. **`npx @wp-playground/cli start`** — boots an in-memory WordPress
    with PHP 8.3, auto-mounts `example/` as the plugin, applies the
    blueprint (seeds + activation), and opens the browser at
